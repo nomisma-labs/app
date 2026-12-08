@@ -1,5 +1,24 @@
 {
   "license": "MIT",
   "copyright": "2026 Alexey Tkachenko",
-  "mit_files": []
+  "mit_files": [
+    ".gitignore",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "CMakeLists.txt",
+    "CMakePresets.json",
+    "README.md",
+    "apps/CMakeLists.txt",
+    "apps/sandbox/CMakeLists.txt",
+    "apps/sandbox/native_module/CMakeLists.txt",
+    "apps/sandbox/native_module/geometry.cppm",
+    "apps/sandbox/native_module/main.cpp",
+    "apps/sandbox/native_module/point.cppm",
+    "docs/README.md",
+    "src/CMakeLists.txt",
+    "tests/CMakeLists.txt",
+    "tests/integration/CMakeLists.txt",
+    "tests/unit/CMakeLists.txt"
+  ]
 }
