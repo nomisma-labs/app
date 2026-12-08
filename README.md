@@ -2,7 +2,8 @@
 
 <!-- repo-description:begin -->
 `app` is a repository for C++ components shared by Nomisma applications.
-Its initial scope includes application startup, shutdown and execution contexts.
+Import `nom.app` for application lifecycle events, the `app_control` node and the `config_owner` node.
+The CMake target is `nom::app`. See the [application control guide](docs/app/app_control.md).
 <!-- repo-description:end -->
 
 ## Licensing

@@ -1,0 +1,3 @@
+[submodule "external/asio_comm"]
+	path = external/asio_comm
+	url = ../asio_comm.git
