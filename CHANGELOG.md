@@ -5,3 +5,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 [docs/kit/build.md](docs/kit/build.md#versioning).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-08
+
+- Export application lifecycle events and `nom::app_control` through `nom.app`. The controller
+  coordinates startup, shutdown, signals, runtime limits and periodic health checks.
+- Provide `nom::config_owner` to copy and validate application configuration before assembly
+  nodes are constructed. Source and installed consumers link the `nom::app` CMake target.
