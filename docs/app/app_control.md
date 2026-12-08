@@ -153,11 +153,10 @@ there is no deferred-stop queue.
 Starts in `starting`, `running` or `stopping` and stops without an active run are ignored.
 A new run should be requested after the current notification chain has returned; a terminal
 state selected by a nested handler does not prove that every outer call has returned.
-Handlers forward accepted application-wide requests, and the assembly suppresses them at the
-end of the request chain. Completion and failure responses terminate at `app_control`, so they
-need no response suppressor. The OKX assembly includes `app_finished` and `app_failed` in `suppressed_requests`,
-but dispatching them as requests does not invoke their response handlers. `app_health_check`
-has no controller handler and is omitted from the input tables.
+Handlers forward accepted application-wide requests. The OKX assembly lists `app_start`, `app_stop`
+and `app_health_check` in `suppressed_requests` at the end of the chain. The controller consumes
+`app_finished` and `app_failed` as responses. The input tables omit `app_health_check` because
+the controller emits it downstream.
 
 **Completion policy:** timer events mean expiry of the current timer arm; canceled/superseded
 callbacks are suppressed. Exit and signal callbacks act in `starting` and `running`; health
