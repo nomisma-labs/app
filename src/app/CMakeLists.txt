@@ -5,4 +5,4 @@ nom_lib(app IMPORT_STD
     MODULES app.cppm app_events.cppm config_owner.cppm app_control.cppm
     PUBLIC_DEPS nom::asio_comm nom::core Boost::headers)
 
-nom_install_package(TARGETS app DEPENDENCIES "asio_comm 0.11.0" "nom_core 0.7.2" "Boost 1.90 CONFIG")
+nom_install_package(TARGETS app DEPENDENCIES "asio_comm 0.11.1" "nom_core 0.7.3" "Boost 1.90 CONFIG")
