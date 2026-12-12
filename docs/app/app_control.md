@@ -8,7 +8,7 @@ whether the application captures market data or performs another task.
 
 Import `nom.app` and link the `nom::app` CMake target. The `nom::config_owner` node copies
 and validates the assembly configuration before node construction. The controller reads its
-settings from `ctx().cfg().app_control`. [Module interface](../../src/app/app.cppm)
+settings from `ctx().cfg().app_control`. [Module interface][app-module]
 
 ## Example event flow in OKX market-data capture
 
@@ -124,7 +124,7 @@ the check, so a failure during the check cancels that tick as part of shutdown.
 ### Transition table
 
 The tables use the same **Event / Condition / Next State / Action** format as the
-[Active Ping state machine](https://github.com/nomisma-labs/asio_comm/blob/v0.11.0/docs/asio_comm/web_socket_ping.md#active-ping-state-machine).
+[Active Ping state machine][active-ping].
 **Condition** determines which transition applies when an event is handled in the given state.
 A blank condition means unconditional. Timer configuration determines whether an event is
 scheduled, not whether its transition applies once delivered: `exitT` and `healthT` do not
@@ -266,3 +266,6 @@ notification, or after a normal stop.
 | `finalize app_start`, `finalize app_stop` | | `failure` | Preserve failure; leave timers disarmed. |
 | `exitT`, `healthT` | | `failure` | Not armed; ignore stale callbacks. |
 | `SIGINT`, `SIGTERM`, `SIGQUIT` | | `failure` | No active wait; ignore callbacks. See deferred-delivery policy above. |
+
+[app-module]: ../../src/app/app.cppm
+[active-ping]: https://github.com/nomisma-labs/asio_comm/blob/v0.11.0/docs/asio_comm/web_socket_ping.md#active-ping-state-machine

@@ -1,10 +1,16 @@
 # Changelog
 
-Notable changes to this repo. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and versions follow [Semantic Versioning](https://semver.org); how to release:
-[docs/kit/build.md](docs/kit/build.md#versioning).
+Notable changes to this repo. The format follows [Keep a Changelog][format],
+and versions follow [Semantic Versioning][semver]; how to release:
+[docs/kit/build.md][versioning].
 
 ## [Unreleased]
+
+## [0.1.4] - 2026-12-13
+
+- Move Markdown link definitions to the end of each document and sync the shared kit from
+  `cmake_template` v0.14.3.
+- Pin `asio_comm` v0.11.4.
 
 ## [0.1.3] - 2026-12-10
 
@@ -24,3 +30,7 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
   coordinates startup, shutdown, signals, runtime limits and periodic health checks.
 - Provide `nom::config_owner` to copy and validate application configuration before assembly
   nodes are constructed. Source and installed consumers link the `nom::app` CMake target.
+
+[format]: https://keepachangelog.com/en/1.1.0/
+[semver]: https://semver.org
+[versioning]: docs/kit/build.md#versioning
