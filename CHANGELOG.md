@@ -6,6 +6,11 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-16
+
+- Use `asio_comm` v0.12.0 for source builds and installed packages. Register the exit and
+  health check callbacks once when `app_control` creates each named timer.
+
 ## [0.1.4] - 2026-12-13
 
 - Move Markdown link definitions to the end of each document and sync the shared kit from

@@ -53,9 +53,15 @@ export namespace nom
         app_control() : signals_(nom::ctx(this).io.get_executor(), SIGINT, SIGTERM, SIGQUIT)
         {
             if (cfg().exit_after_sec)
-                exit_timer_.emplace(nom::ctx(this).io.get_executor());
+            {
+                exit_timer_.emplace(nom::ctx(this).create_timer("app.exit"));
+                exit_timer_->set_callback([this] { on_exit_timer(); });
+            }
             if (*cfg().health_check_period_msec)
-                health_timer_.emplace(nom::ctx(this).io.get_executor());
+            {
+                health_timer_.emplace(nom::ctx(this).create_timer("app.health"));
+                health_timer_->set_callback([this] { on_health_timer(); });
+            }
         }
 
         void on_request(nom::event::app_start event)
@@ -71,8 +77,7 @@ export namespace nom
                 if (exit_timer_)
                 {
                     // The runtime limit includes synchronous start delivery.
-                    exit_timer_->arm_after(std::chrono::seconds{static_cast<std::int64_t>(*cfg().exit_after_sec)},
-                                           [this] { on_exit_timer(); });
+                    exit_timer_->arm_after(std::chrono::seconds{static_cast<std::int64_t>(*cfg().exit_after_sec)});
                 }
                 relay::pass_request(this, event);
                 finalize_app_start();
@@ -229,7 +234,7 @@ export namespace nom
         void schedule_health_check()
         {
             const std::chrono::milliseconds period{static_cast<std::int64_t>(*cfg().health_check_period_msec)};
-            health_timer_->arm_after(period, [this] { on_health_timer(); });
+            health_timer_->arm_after(period);
         }
 
         void on_health_timer()

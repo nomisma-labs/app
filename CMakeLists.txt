@@ -7,7 +7,7 @@ include(cmake/kit/std_modules.cmake)
 
 # The version lives only here; releases are tagged v<version> (docs/kit/build.md#versioning).
 project(app
-    VERSION 0.1.4
+    VERSION 0.1.5
     DESCRIPTION "Reusable C++ application components for Nomisma"
     LANGUAGES CXX)
 
