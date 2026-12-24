@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-24
+
+- Use `asio_comm` v0.13.0 for the shared event clock.
+
 ## [0.1.7] - 2026-12-22
 
 - Update `asio_comm` to v0.12.2 and `nom_core` to v0.9.0 for `json_config` v0.11.0.
