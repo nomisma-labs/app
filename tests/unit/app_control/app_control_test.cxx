@@ -184,12 +184,12 @@ TEST_CASE("App control broadcasts recurring health checks and stops after comple
     config.app_control->health_check_period_msec = {5};
     nom::relay<test_assembly> app(config);
     app.request(nom::event::app_start{});
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().visits == std::vector<unsigned>{1, 2, 1, 2, 1, 2});
     CHECK(app.ctx().starts == 1);
     CHECK(app.ctx().stops == 1);
     CHECK(app.ctx().status() == nom::app_status::success);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("A failed health check cancels the next tick while forwarding the current check")
@@ -199,11 +199,11 @@ TEST_CASE("A failed health check cancels the next tick while forwarding the curr
     nom::relay<test_assembly> app(config);
     app.ctx().fail_check = true;
     app.request(nom::event::app_start{});
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().visits == std::vector<unsigned>{1, 2});
     CHECK(app.ctx().stops == 1);
     CHECK(app.ctx().status() == nom::app_status::failure);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Disabled health checks leave signal handling active and explicit stops propagate")
@@ -212,16 +212,16 @@ TEST_CASE("Disabled health checks leave signal handling active and explicit stop
     config.app_control->health_check_period_msec = {0};
     nom::relay<test_assembly> app(config);
     app.request(nom::event::app_start{});
-    app.ctx().io.run_for(20ms);
+    app.ctx().get_io().run_for(20ms);
     CHECK(app.ctx().visits.empty());
     CHECK(app.ctx().status() == nom::app_status::running);
-    CHECK_FALSE(app.ctx().io.stopped());
+    CHECK_FALSE(app.ctx().get_io().stopped());
     app.request(nom::event::app_stop{});
     app.request(nom::event::app_stop{});
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().starts == 1);
     CHECK(app.ctx().stops == 1);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("The exit timer starts with the application without any connection notification")
@@ -245,18 +245,18 @@ TEST_CASE("The exit timer starts with the application without any connection not
     CHECK(app.ctx().status() == nom::app_status::running);
     if (*config.app_control->exit_after_sec == 1)
     {
-        app.ctx().io.run_for(500ms);
+        app.ctx().get_io().run_for(500ms);
         REQUIRE(app.ctx().status() == nom::app_status::running);
         app.request(nom::event::app_start{});
         CHECK(app.ctx().starts == 1);
         // The original deadline expires in this window; a reset deadline would not.
-        app.ctx().io.run_for(750ms);
+        app.ctx().get_io().run_for(750ms);
     }
     else
-        app.ctx().io.run_for(500ms);
+        app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().stops == 1);
     CHECK(app.ctx().status() == nom::app_status::success);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Normal stops succeed and downstream failures fail")
@@ -285,10 +285,10 @@ TEST_CASE("Normal stops succeed and downstream failures fail")
         app.respond(nom::event::app_finished{});
         expected = nom::app_status::failure;
     }
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().stops == 1);
     CHECK(app.ctx().status() == expected);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Late failure reports override success and later completion cannot clear failure")
@@ -304,10 +304,10 @@ TEST_CASE("Late failure reports override success and later completion cannot cle
     REQUIRE(app.ctx().status() == nom::app_status::failure);
     app.respond(nom::event::app_finished{});
     app.respond(nom::event::app_failed{});
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().status() == nom::app_status::failure);
     CHECK(app.ctx().stops == 1);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Repeated SIGQUIT flushes new log records without stopping or losing shutdown signals")
@@ -322,11 +322,11 @@ TEST_CASE("Repeated SIGQUIT flushes new log records without stopping or losing s
         const auto message = std::format("flush marker {}", index);
         LINFO("{}", message);
         REQUIRE(std::raise(SIGQUIT) == 0);
-        app.ctx().io.run_for(20ms);
+        app.ctx().get_io().run_for(20ms);
         CHECK(log.read().contains(message));
         CHECK(app.ctx().status() == nom::app_status::running);
         CHECK(app.ctx().stops == 0);
-        CHECK_FALSE(app.ctx().io.stopped());
+        CHECK_FALSE(app.ctx().get_io().stopped());
     }
     int signal = SIGINT;
     auto expected = nom::app_status::success;
@@ -339,12 +339,12 @@ TEST_CASE("Repeated SIGQUIT flushes new log records without stopping or losing s
         expected = nom::app_status::failure;
     }
     REQUIRE(std::raise(signal) == 0);
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().stops == 1);
     CHECK(app.ctx().status() == expected);
     CHECK(app.ctx().finished_responses == 0);
     CHECK(app.ctx().failed_responses == 0);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Duplicate stops are ignored and pending health checks are cancelled")
@@ -355,11 +355,11 @@ TEST_CASE("Duplicate stops are ignored and pending health checks are cancelled")
     app.request(nom::event::app_start{});
     app.request(nom::event::app_stop{});
     app.request(nom::event::app_stop{});
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().visits.empty());
     CHECK(app.ctx().starts == 1);
     CHECK(app.ctx().stops == 1);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Assembly owns its configuration independently of the source lifetime")
@@ -374,11 +374,11 @@ TEST_CASE("Assembly owns its configuration independently of the source lifetime"
     }
     // Starting and rearming the timer read the owned config after the source is gone.
     app->request(nom::event::app_start{});
-    app->ctx().io.run_for(500ms);
+    app->ctx().get_io().run_for(500ms);
     CHECK(app->ctx().visits == std::vector<unsigned>{1, 2, 1, 2, 1, 2});
     CHECK(app->ctx().stops == 1);
     CHECK(app->ctx().status() == nom::app_status::success);
-    CHECK(app->ctx().io.stopped());
+    CHECK(app->ctx().get_io().stopped());
 }
 
 TEST_CASE("Only accepted lifecycle transitions reach downstream nodes")
@@ -392,17 +392,17 @@ TEST_CASE("Only accepted lifecycle transitions reach downstream nodes")
     CHECK(app.ctx().status() == nom::app_status::init);
     for (unsigned run = 1; run <= 2; ++run)
     {
-        app.ctx().io.restart();
+        app.ctx().get_io().restart();
         app.request(nom::event::app_start{});
         app.request(nom::event::app_start{});
         CHECK(app.ctx().starts == run);
         CHECK(app.ctx().status() == nom::app_status::running);
         app.request(nom::event::app_stop{});
         app.request(nom::event::app_stop{});
-        app.ctx().io.run_for(500ms);
+        app.ctx().get_io().run_for(500ms);
         CHECK(app.ctx().stops == run);
         CHECK(app.ctx().status() == nom::app_status::success);
-        CHECK(app.ctx().io.stopped());
+        CHECK(app.ctx().get_io().stopped());
     }
 }
 
@@ -428,7 +428,7 @@ TEST_CASE("App control consumes finished and failed responses before upstream ob
     CHECK(app.ctx().finished_responses == 0);
     CHECK(app.ctx().failed_responses == 0);
     CHECK(app.ctx().stops == 1);
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
 }
 
 TEST_CASE("A new run resets failure and rearms health checks and signal waiting")
@@ -439,22 +439,22 @@ TEST_CASE("A new run resets failure and rearms health checks and signal waiting"
     nom::relay<test_assembly> app(config);
     app.request(nom::event::app_start{});
     app.respond(nom::event::app_failed{});
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     REQUIRE(app.ctx().status() == nom::app_status::failure);
-    app.ctx().io.restart();
+    app.ctx().get_io().restart();
     app.request(nom::event::app_start{});
     REQUIRE(app.ctx().status() == nom::app_status::running);
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().visits == std::vector<unsigned>{1, 2, 1, 2, 1, 2});
     CHECK(app.ctx().status() == nom::app_status::success);
-    app.ctx().io.restart();
+    app.ctx().get_io().restart();
     app.request(nom::event::app_start{});
     REQUIRE(std::raise(SIGTERM) == 0);
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().starts == 3);
     CHECK(app.ctx().stops == 3);
     CHECK(app.ctx().status() == nom::app_status::failure);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Restart before cancelled callbacks drain keeps the new timer and signal wait active")
@@ -476,11 +476,11 @@ TEST_CASE("Restart before cancelled callbacks drain keeps the new timer and sign
     REQUIRE(app.ctx().status() == nom::app_status::running);
     if (!config.app_control->exit_after_sec)
         REQUIRE(std::raise(SIGINT) == 0);
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().starts == 2);
     CHECK(app.ctx().stops == 2);
     CHECK(app.ctx().status() == nom::app_status::success);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("A reentrant start cannot interrupt stop propagation")
@@ -499,9 +499,9 @@ TEST_CASE("A reentrant start cannot interrupt stop propagation")
     CHECK(app.ctx().starts == 2);
     CHECK(app.ctx().status() == nom::app_status::running);
     app.request(nom::event::app_stop{});
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().stops == 2);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Finalizing start preserves a synchronous completion or failure")
@@ -526,8 +526,8 @@ TEST_CASE("Finalizing start preserves a synchronous completion or failure")
     CHECK(app.ctx().status() == expected);
     CHECK(app.ctx().finished_responses == 0);
     CHECK(app.ctx().failed_responses == 0);
-    app.ctx().io.run_for(500ms);
-    CHECK(app.ctx().io.stopped());
+    app.ctx().get_io().run_for(500ms);
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Status is read-only through the context and reflects lifecycle delivery")
@@ -560,8 +560,8 @@ TEST_CASE("Status is read-only through the context and reflects lifecycle delive
                                                                      nom::app_status::starting,
                                                                      nom::app_status::stopping,
                                                                      nom::app_status::stopping});
-    app.ctx().io.run_for(500ms);
-    CHECK(app.ctx().io.stopped());
+    app.ctx().get_io().run_for(500ms);
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("A stop during startup is immediate and finalization preserves its result")
@@ -605,8 +605,8 @@ TEST_CASE("A stop during startup is immediate and finalization preserves its res
     CHECK(app.ctx().lifecycle_statuses ==
           std::vector<nom::app_status>{
               nom::app_status::starting, nom::app_status::stopping, nom::app_status::stopping, expected});
-    app.ctx().io.run_for(500ms);
-    CHECK(app.ctx().io.stopped());
+    app.ctx().get_io().run_for(500ms);
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Finalizing stop preserves failure selected by a nested response")
@@ -644,8 +644,8 @@ TEST_CASE("Finalizing stop preserves failure selected by a nested response")
     CHECK(app.ctx().stops == 1);
     CHECK(app.ctx().status() == expected);
     CHECK(app.ctx().lifecycle_statuses.back() == last_stop_status);
-    app.ctx().io.run_for(500ms);
-    CHECK(app.ctx().io.stopped());
+    app.ctx().get_io().run_for(500ms);
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Responses before the first start do not broadcast a stop")
@@ -665,8 +665,8 @@ TEST_CASE("Responses before the first start do not broadcast a stop")
     CHECK(app.ctx().status() == nom::app_status::running);
     app.request(nom::event::app_stop{});
     CHECK(app.ctx().status() == nom::app_status::success);
-    app.ctx().io.run_for(500ms);
-    CHECK(app.ctx().io.stopped());
+    app.ctx().get_io().run_for(500ms);
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Health checks are armed only when start finalization enters running")
@@ -677,17 +677,17 @@ TEST_CASE("Health checks are armed only when start finalization enters running")
     app.ctx().start_action = [&app]
     {
         // Signal waiting is active, but health checks are not armed during start delivery.
-        CHECK(app.ctx().io.run_for(15ms) == 0);
+        CHECK(app.ctx().get_io().run_for(15ms) == 0);
         CHECK(app.ctx().checks == 0);
         CHECK(app.ctx().status() == nom::app_status::starting);
     };
     app.request(nom::event::app_start{});
     REQUIRE(app.ctx().status() == nom::app_status::running);
-    app.ctx().io.restart();
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().restart();
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().checks == 3);
     CHECK(app.ctx().status() == nom::app_status::success);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("The runtime timer includes start delivery and finalization preserves its stop")
@@ -699,7 +699,7 @@ TEST_CASE("The runtime timer includes start delivery and finalization preserves 
     nom::relay<test_assembly> app(config);
     app.ctx().start_action = [&app]
     {
-        app.ctx().io.run_for(500ms);
+        app.ctx().get_io().run_for(500ms);
         CHECK(app.ctx().status() == nom::app_status::success);
         CHECK(app.ctx().stops == 1);
     };
@@ -707,10 +707,10 @@ TEST_CASE("The runtime timer includes start delivery and finalization preserves 
     CHECK(app.ctx().status() == nom::app_status::success);
     CHECK(app.ctx().starts == 1);
     CHECK(app.ctx().stops == 1);
-    app.ctx().io.restart();
-    CHECK(app.ctx().io.run_for(20ms) == 0);
+    app.ctx().get_io().restart();
+    CHECK(app.ctx().get_io().run_for(20ms) == 0);
     CHECK(app.ctx().checks == 0);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("Shutdown signals during starting preserve the result at start finalization")
@@ -733,7 +733,7 @@ TEST_CASE("Shutdown signals during starting preserve the result at start finaliz
     {
         REQUIRE(app.ctx().status() == nom::app_status::starting);
         REQUIRE(std::raise(signal) == 0);
-        app.ctx().io.run_for(500ms);
+        app.ctx().get_io().run_for(500ms);
         CHECK(app.ctx().status() == expected);
         CHECK(app.ctx().stops == 1);
     };
@@ -744,9 +744,9 @@ TEST_CASE("Shutdown signals during starting preserve the result at start finaliz
     CHECK(app.ctx().checks == 0);
     CHECK(app.ctx().finished_responses == 0);
     CHECK(app.ctx().failed_responses == 0);
-    app.ctx().io.restart();
-    CHECK(app.ctx().io.run_for(20ms) == 0);
-    CHECK(app.ctx().io.stopped());
+    app.ctx().get_io().restart();
+    CHECK(app.ctx().get_io().run_for(20ms) == 0);
+    CHECK(app.ctx().get_io().stopped());
 }
 
 TEST_CASE("SIGQUIT flushes logs during starting and remains active after finalization")
@@ -762,7 +762,7 @@ TEST_CASE("SIGQUIT flushes logs during starting and remains active after finaliz
             const auto message = std::format("startup flush marker {}", index);
             LINFO("{}", message);
             REQUIRE(std::raise(SIGQUIT) == 0);
-            app.ctx().io.run_for(20ms);
+            app.ctx().get_io().run_for(20ms);
             CHECK(log.read().contains(message));
             CHECK(app.ctx().status() == nom::app_status::starting);
             CHECK(app.ctx().stops == 0);
@@ -772,12 +772,12 @@ TEST_CASE("SIGQUIT flushes logs during starting and remains active after finaliz
     REQUIRE(app.ctx().status() == nom::app_status::running);
     LINFO("flush after startup");
     REQUIRE(std::raise(SIGQUIT) == 0);
-    app.ctx().io.run_for(20ms);
+    app.ctx().get_io().run_for(20ms);
     CHECK(log.read().contains("flush after startup"));
     CHECK(app.ctx().stops == 0);
     app.request(nom::event::app_stop{});
-    app.ctx().io.run_for(500ms);
+    app.ctx().get_io().run_for(500ms);
     CHECK(app.ctx().status() == nom::app_status::success);
     CHECK(app.ctx().stops == 1);
-    CHECK(app.ctx().io.stopped());
+    CHECK(app.ctx().get_io().stopped());
 }

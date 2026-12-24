@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-24
+
+- Use `asio_comm` v0.14.0 and register application signals through `ctx.get_io()`.
+
 ## [0.1.8] - 2026-12-24
 
 - Use `asio_comm` v0.13.0 for the shared event clock.

@@ -50,7 +50,7 @@ export namespace nom
             }
         };
 
-        app_control() : signals_(nom::ctx(this).io.get_executor(), SIGINT, SIGTERM, SIGQUIT)
+        app_control() : signals_(nom::ctx(this).get_io().get_executor(), SIGINT, SIGTERM, SIGQUIT)
         {
             if (cfg().exit_after_sec)
             {
