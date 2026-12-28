@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-29
+
+- Use `asio_comm` v0.14.1 and `nom_core` v0.9.1 for macOS builds with Clang 22.
+
 ## [0.1.9] - 2026-12-24
 
 - Use `asio_comm` v0.14.0 and register application signals through `ctx.get_io()`.

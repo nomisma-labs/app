@@ -268,4 +268,4 @@ notification, or after a normal stop.
 | `SIGINT`, `SIGTERM`, `SIGQUIT` | | `failure` | No active wait; ignore callbacks. See deferred-delivery policy above. |
 
 [app-module]: ../../src/app/app.cppm
-[active-ping]: https://github.com/nomisma-labs/asio_comm/blob/v0.11.0/docs/asio_comm/web_socket_ping.md#active-ping-state-machine
+[active-ping]: https://github.com/nomisma-labs/asio_comm/blob/v0.14.1/docs/asio_comm/web_socket_ping.md#active-ping-state-machine
